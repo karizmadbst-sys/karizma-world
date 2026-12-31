@@ -1,0 +1,259 @@
+{
+  "entities": {
+    "Project": {
+      "title": "Project",
+      "description": "A digital project showcased in the KARIZMA WORLD directory.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Primary project name in English.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "titleAr": {
+          "type": "string",
+          "description": "Optional project name in Arabic.",
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "description": "Short project description in English.",
+          "minLength": 1,
+          "maxLength": 800
+        },
+        "descriptionAr": {
+          "type": "string",
+          "description": "Optional short project description in Arabic.",
+          "maxLength": 800
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Cover image URL (https URL or compressed inline image data URI).",
+          "maxLength": 200000,
+          "pattern": "^(|https?://.+|/src/assets/.+|data:image/(png|jpeg|jpg|webp|gif);base64,.+)$"
+        },
+        "projectUrl": {
+          "type": "string",
+          "description": "External destination URL for the project.",
+          "minLength": 1,
+          "maxLength": 2048,
+          "pattern": "^https?://.+"
+        },
+        "category": {
+          "type": "string",
+          "description": "Category bucket for filtering and CTA label selection.",
+          "enum": ["websites", "games", "applications", "tools", "other"]
+        },
+        "status": {
+          "type": "string",
+          "description": "Availability status of the project.",
+          "enum": ["active", "coming_soon"]
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether the project is highlighted in the Featured section."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the administrator who created the project.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the project was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the project was last updated."
+        }
+      },
+      "required": [
+        "title",
+        "description",
+        "imageUrl",
+        "projectUrl",
+        "category",
+        "status",
+        "featured",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Publicly readable brand and social configuration for KARIZMA WORLD.",
+      "type": "object",
+      "properties": {
+        "siteName": {
+          "type": "string",
+          "description": "Display name of the platform.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "taglineEn": {
+          "type": "string",
+          "description": "Short platform tagline in English.",
+          "maxLength": 240
+        },
+        "taglineAr": {
+          "type": "string",
+          "description": "Short platform tagline in Arabic.",
+          "maxLength": 240
+        },
+        "heroImageUrl": {
+          "type": "string",
+          "description": "Optional homepage hero image URL or compressed inline data URI.",
+          "maxLength": 200000,
+          "pattern": "^(|https?://.+|/src/assets/.+|data:image/(png|jpeg|jpg|webp|gif);base64,.+)$"
+        },
+        "catWebsitesImageUrl": {
+          "type": "string",
+          "description": "Optional custom image URL or compressed data URI for the Websites category card.",
+          "maxLength": 120000,
+          "pattern": "^(|https?://.+|/src/assets/.+|data:image/(png|jpeg|jpg|webp|gif);base64,.+)$"
+        },
+        "catGamesImageUrl": {
+          "type": "string",
+          "description": "Optional custom image URL or compressed data URI for the Games category card.",
+          "maxLength": 120000,
+          "pattern": "^(|https?://.+|/src/assets/.+|data:image/(png|jpeg|jpg|webp|gif);base64,.+)$"
+        },
+        "catApplicationsImageUrl": {
+          "type": "string",
+          "description": "Optional custom image URL or compressed data URI for the Applications category card.",
+          "maxLength": 120000,
+          "pattern": "^(|https?://.+|/src/assets/.+|data:image/(png|jpeg|jpg|webp|gif);base64,.+)$"
+        },
+        "catToolsImageUrl": {
+          "type": "string",
+          "description": "Optional custom image URL or compressed data URI for the Tools category card.",
+          "maxLength": 120000,
+          "pattern": "^(|https?://.+|/src/assets/.+|data:image/(png|jpeg|jpg|webp|gif);base64,.+)$"
+        },
+        "heroKickerEn": {
+          "type": "string",
+          "description": "Optional small kicker text above hero headline (English).",
+          "maxLength": 80
+        },
+        "heroKickerAr": {
+          "type": "string",
+          "description": "Optional small kicker text above hero headline (Arabic).",
+          "maxLength": 80
+        },
+        "heroTitleEn": {
+          "type": "string",
+          "description": "Optional main hero headline (English).",
+          "maxLength": 140
+        },
+        "heroTitleAr": {
+          "type": "string",
+          "description": "Optional main hero headline (Arabic).",
+          "maxLength": 140
+        },
+        "instagramUrl": {
+          "type": "string",
+          "description": "Optional Instagram profile URL.",
+          "maxLength": 500,
+          "pattern": "^(|https?://.+)$"
+        },
+        "tiktokUrl": {
+          "type": "string",
+          "description": "Optional TikTok profile URL.",
+          "maxLength": 500,
+          "pattern": "^(|https?://.+)$"
+        },
+        "facebookUrl": {
+          "type": "string",
+          "description": "Optional Facebook profile or page URL.",
+          "maxLength": 500,
+          "pattern": "^(|https?://.+)$"
+        },
+        "githubUrl": {
+          "type": "string",
+          "description": "Optional GitHub profile or organization URL.",
+          "maxLength": 500,
+          "pattern": "^(|https?://.+)$"
+        },
+        "xUrl": {
+          "type": "string",
+          "description": "Optional X / Twitter profile URL.",
+          "maxLength": 500,
+          "pattern": "^(|https?://.+)$"
+        },
+        "discordUrl": {
+          "type": "string",
+          "description": "Optional Discord invite URL.",
+          "maxLength": 500,
+          "pattern": "^(|https?://.+)$"
+        },
+        "youtubeUrl": {
+          "type": "string",
+          "description": "Optional YouTube channel URL.",
+          "maxLength": 500,
+          "pattern": "^(|https?://.+)$"
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "Firebase Auth UID of the administrator who last updated settings.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when settings were last updated."
+        }
+      },
+      "required": [
+        "siteName",
+        "taglineEn",
+        "taglineAr",
+        "githubUrl",
+        "xUrl",
+        "discordUrl",
+        "youtubeUrl",
+        "instagramUrl",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Server-managed allowlist marker granting administrator privileges to a specific Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether this UID holds administrator access."
+        },
+        "label": {
+          "type": "string",
+          "description": "Optional human-readable label for the administrator.",
+          "maxLength": 80
+        }
+      },
+      "required": ["enabled"]
+    }
+  },
+  "firestore": {
+    "/projects/{projectId}": {
+      "schema": { "$ref": "Project" },
+      "description": "Publicly readable catalog of KARIZMA WORLD digital projects. Mutations restricted strictly to verified administrators."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "SiteSettings" },
+      "description": "Public site metadata and social links (primary document ID: general). Mutations restricted strictly to verified administrators."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "AdminRecord" },
+      "description": "Read-only admin authorization markers provisioned via Firebase Console. Zero client writes permitted."
+    }
+  }
+}

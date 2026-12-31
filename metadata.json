@@ -1,0 +1,6 @@
+{
+  "name": "KARIZMA WORLD",
+  "description": "A personal futuristic digital universe showcasing websites, browser games, mobile applications, and online tools with a secure Firebase-powered admin dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

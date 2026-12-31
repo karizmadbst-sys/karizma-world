@@ -1,0 +1,307 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny every path not explicitly matched below.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =====================================================================
+    // Global Primitives & Security Helpers
+    // =====================================================================
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    // Administrator check:
+    // 1. Requires a verified Google Auth account.
+    // 2. Grants access if a server-provisioned /admins/{uid} document exists
+    //    with enabled == true, OR if the verified bootstrap owner email matches.
+    //    After provisioning your UID in /admins/{YOUR_UID} via Firebase Console,
+    //    you may remove the email fallback for strict UID-only authorization.
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'faridamzil48@gmail.com'
+        || (
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+          && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.enabled == true
+        )
+      );
+    }
+
+    function isValidOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidProject(data) {
+      let requiredKeys = [
+        'title',
+        'description',
+        'imageUrl',
+        'projectUrl',
+        'category',
+        'status',
+        'featured',
+        'ownerId',
+        'createdAt',
+        'updatedAt'
+      ];
+      let allowedKeys = [
+        'title',
+        'titleAr',
+        'description',
+        'descriptionAr',
+        'imageUrl',
+        'projectUrl',
+        'category',
+        'status',
+        'featured',
+        'ownerId',
+        'createdAt',
+        'updatedAt'
+      ];
+      return data.keys().hasAll(requiredKeys)
+        && data.keys().hasOnly(allowedKeys)
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 120
+        && isValidOptionalString(data, 'titleAr', 120)
+        && data.description is string
+        && data.description.size() >= 1
+        && data.description.size() <= 800
+        && isValidOptionalString(data, 'descriptionAr', 800)
+        && data.imageUrl is string
+        && data.imageUrl.size() <= 200000
+        && data.imageUrl.matches('^(|https?://.+|/src/assets/.+|data:image/(png|jpeg|jpg|webp|gif);base64,.+)$')
+        && data.projectUrl is string
+        && data.projectUrl.size() >= 1
+        && data.projectUrl.size() <= 2048
+        && data.projectUrl.matches('^https?://.+')
+        && data.category is string
+        && data.category in ['websites', 'games', 'applications', 'tools', 'other']
+        && data.status is string
+        && data.status in ['active', 'coming_soon']
+        && data.featured is bool
+        && data.ownerId is string
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOptionalHttpUrl(data, field, maxLen) {
+      return !(field in data) || (
+        data[field] is string
+        && data[field].size() <= maxLen
+        && data[field].matches('^(|https?://.+)$')
+      );
+    }
+
+    function isValidOptionalImageUrl(data, field, maxLen) {
+      return !(field in data) || (
+        data[field] is string
+        && data[field].size() <= maxLen
+        && data[field].matches('^(|https?://.+|/src/assets/.+|data:image/(png|jpeg|jpg|webp|gif);base64,.+)$')
+      );
+    }
+
+    function isValidSiteSettings(data) {
+      let requiredKeys = [
+        'siteName',
+        'taglineEn',
+        'taglineAr',
+        'githubUrl',
+        'xUrl',
+        'discordUrl',
+        'youtubeUrl',
+        'instagramUrl',
+        'updatedBy',
+        'updatedAt'
+      ];
+      let allowedKeys = [
+        'siteName',
+        'taglineEn',
+        'taglineAr',
+        'heroImageUrl',
+        'catWebsitesImageUrl',
+        'catGamesImageUrl',
+        'catApplicationsImageUrl',
+        'catToolsImageUrl',
+        'heroKickerEn',
+        'heroKickerAr',
+        'heroTitleEn',
+        'heroTitleAr',
+        'githubUrl',
+        'xUrl',
+        'discordUrl',
+        'youtubeUrl',
+        'instagramUrl',
+        'tiktokUrl',
+        'facebookUrl',
+        'updatedBy',
+        'updatedAt'
+      ];
+      return data.keys().hasAll(requiredKeys)
+        && data.keys().hasOnly(allowedKeys)
+        && data.siteName is string
+        && data.siteName.size() >= 1
+        && data.siteName.size() <= 100
+        && data.taglineEn is string
+        && data.taglineEn.size() <= 240
+        && data.taglineAr is string
+        && data.taglineAr.size() <= 240
+        && isValidOptionalString(data, 'heroKickerEn', 80)
+        && isValidOptionalString(data, 'heroKickerAr', 80)
+        && isValidOptionalString(data, 'heroTitleEn', 140)
+        && isValidOptionalString(data, 'heroTitleAr', 140)
+        && isValidOptionalImageUrl(data, 'heroImageUrl', 200000)
+        && isValidOptionalImageUrl(data, 'catWebsitesImageUrl', 120000)
+        && isValidOptionalImageUrl(data, 'catGamesImageUrl', 120000)
+        && isValidOptionalImageUrl(data, 'catApplicationsImageUrl', 120000)
+        && isValidOptionalImageUrl(data, 'catToolsImageUrl', 120000)
+        && data.githubUrl is string
+        && data.githubUrl.size() <= 500
+        && data.githubUrl.matches('^(|https?://.+)$')
+        && data.xUrl is string
+        && data.xUrl.size() <= 500
+        && data.xUrl.matches('^(|https?://.+)$')
+        && data.discordUrl is string
+        && data.discordUrl.size() <= 500
+        && data.discordUrl.matches('^(|https?://.+)$')
+        && data.youtubeUrl is string
+        && data.youtubeUrl.size() <= 500
+        && data.youtubeUrl.matches('^(|https?://.+)$')
+        && data.instagramUrl is string
+        && data.instagramUrl.size() <= 500
+        && data.instagramUrl.matches('^(|https?://.+)$')
+        && isValidOptionalHttpUrl(data, 'tiktokUrl', 500)
+        && isValidOptionalHttpUrl(data, 'facebookUrl', 500)
+        && data.updatedBy is string
+        && data.updatedBy.size() >= 1
+        && data.updatedBy.size() <= 128
+        && data.updatedBy.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.updatedAt is timestamp;
+    }
+
+    // =====================================================================
+    // /projects/{projectId} — Public Catalog, Admin-Only Mutations
+    // =====================================================================
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId);
+      allow list: if resource.data.status in ['active', 'coming_soon'];
+
+      allow create: if isSignedIn()
+        && isValidId(projectId)
+        && isValidProject(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isSignedIn()
+        && isValidId(projectId)
+        && isValidProject(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'titleAr',
+          'description',
+          'descriptionAr',
+          'imageUrl',
+          'projectUrl',
+          'category',
+          'status',
+          'featured',
+          'updatedAt'
+        ])
+        && isAdmin();
+
+      allow delete: if isSignedIn()
+        && isValidId(projectId)
+        && isAdmin();
+    }
+
+    // =====================================================================
+    // /settings/{settingId} — Public Brand & Social Links (doc: general)
+    // =====================================================================
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'general';
+      allow list: if false;
+
+      allow create: if isSignedIn()
+        && isValidId(settingId)
+        && settingId == 'general'
+        && isValidSiteSettings(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isSignedIn()
+        && isValidId(settingId)
+        && settingId == 'general'
+        && isValidSiteSettings(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'siteName',
+          'taglineEn',
+          'taglineAr',
+          'heroImageUrl',
+          'catWebsitesImageUrl',
+          'catGamesImageUrl',
+          'catApplicationsImageUrl',
+          'catToolsImageUrl',
+          'heroKickerEn',
+          'heroKickerAr',
+          'heroTitleEn',
+          'heroTitleAr',
+          'githubUrl',
+          'xUrl',
+          'discordUrl',
+          'youtubeUrl',
+          'instagramUrl',
+          'tiktokUrl',
+          'facebookUrl',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && isAdmin();
+
+      allow delete: if false;
+    }
+
+    // =====================================================================
+    // /admins/{adminUid} — Server-Provisioned Admin Allowlist
+    // =====================================================================
+    match /admins/{adminUid} {
+      allow get: if isSignedIn()
+        && isValidId(adminUid)
+        && request.auth.uid == adminUid;
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+  }
+}
